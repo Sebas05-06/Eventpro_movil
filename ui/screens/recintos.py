@@ -81,7 +81,7 @@ class FormularioRecinto:
                 await recintos_service.crear(datos)
         except ApiError as err:
             self.error.value, self.error.visible = texto_errores(err), True
-            self.boton.disabled, self.progreso.visible = False
+            self.boton.disabled, self.progreso.visible = False, False
             self.dialogo.update()
             return
         self.page.pop_dialog()

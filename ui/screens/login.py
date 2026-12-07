@@ -40,5 +40,5 @@ class LoginScreen:
             await self.app.iniciar_sesion(self.email.value.strip(), self.clave.value)
         except ApiError as err:
             self.error.value, self.error.visible = texto_errores(err), True
-            self.boton.disabled, self.progreso.visible = False
+            self.boton.disabled, self.progreso.visible = False, False
             self.vista.update()

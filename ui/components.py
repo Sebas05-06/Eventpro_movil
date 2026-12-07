@@ -184,6 +184,15 @@ def etiqueta_estado(estado: str) -> ft.Control:
     )
 
 
+def tarjeta_registro(titulo: str, detalle: str, estado: str, acciones: list[ft.Control]) -> ft.Control:
+    """Tarjeta de lista: título con estado, detalle y botones de acción abajo."""
+    return ft.Card(content=ft.Container(padding=12, content=ft.Column([
+        ft.Row([ft.Text(titulo, weight=ft.FontWeight.BOLD, expand=True), etiqueta_estado(estado)]),
+        ft.Text(detalle, size=12),
+        ft.Row(acciones, alignment=ft.MainAxisAlignment.END, spacing=0),
+    ], spacing=6)))
+
+
 def aviso_visual(texto: str, color: str = COLOR_ALERTA, icono=ft.Icons.INFO) -> ft.Control:
     return ft.Container(
         content=ft.Row([ft.Icon(icono, color=color), ft.Text(texto, expand=True)]),

@@ -8,7 +8,7 @@ from services import cotizaciones_service
 from services.api_client import ApiError
 from ui.components import (
     COLOR_ALERTA, ICONOS, Paginador, PantallaBase, aviso, aviso_visual, campo_texto, confirmar,
-    dropdown, etiqueta_estado, fecha_corta, seguro, texto_errores, validar,
+    dropdown, fecha_corta, seguro, tarjeta_registro, texto_errores, validar,
 )
 
 
@@ -73,7 +73,7 @@ class FormularioCotizacion:
                 await cotizaciones_service.crear(datos)
         except ApiError as err:
             self.error.value, self.error.visible = texto_errores(err), True
-            self.boton.disabled, self.progreso.visible = False
+            self.boton.disabled, self.progreso.visible = False, False
             self.dialogo.update()
             return
         self.page.pop_dialog()
@@ -116,18 +116,14 @@ class CotizacionesScreen(PantallaBase):
     def _tarjeta(self, c: Cotizacion) -> ft.Control:
         editable = self.es_admin or c.estado == "pendiente"
         if editable:
-            acciones = ft.Row([
+            acciones = [
                 ft.IconButton(ICONOS["editar"], on_click=lambda e, x=c: self.page.run_task(self._editar, x)),
                 ft.IconButton(ICONOS["eliminar"], on_click=lambda e, x=c: self.page.run_task(self._eliminar, x)),
-            ], spacing=0, tight=True)
+            ]
         else:
-            acciones = ft.Icon(ft.Icons.LOCK, color=COLOR_ALERTA, tooltip="Ya no se puede modificar")
-        return ft.Card(content=ft.ListTile(
-            title=ft.Text(f"{(c.tipo_evento or 'sin tipo').capitalize()} · {c.nombre}"),
-            subtitle=ft.Text(f"{fecha_corta(c.creada_en)}\n{c.mensaje}", max_lines=3),
-            is_three_line=True,
-            trailing=ft.Column([etiqueta_estado(c.estado), acciones], tight=True),
-        ))
+            acciones = [ft.Icon(ft.Icons.LOCK, color=COLOR_ALERTA, tooltip="Ya no se puede modificar")]
+        titulo = f"{(c.tipo_evento or 'sin tipo').capitalize()} · {c.nombre}"
+        return tarjeta_registro(titulo, f"{fecha_corta(c.creada_en)}\n{c.mensaje}", c.estado, acciones)
 
     async def _nueva(self, e):
         if await FormularioCotizacion(self.app).abrir():

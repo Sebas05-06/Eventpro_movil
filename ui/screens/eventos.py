@@ -9,7 +9,7 @@ from services import eventos_service, recintos_service
 from services.api_client import ApiError
 from ui.components import (
     ICONOS, CampoFecha, Paginador, PantallaBase, a_fecha, aviso, aviso_visual, campo_entero,
-    campo_texto, confirmar, dropdown, etiqueta_estado, fecha_corta, seguro, texto_errores, validar,
+    campo_texto, confirmar, dropdown, fecha_corta, seguro, tarjeta_registro, texto_errores, validar,
 )
 
 
@@ -95,7 +95,7 @@ class FormularioEvento:
         except ApiError as err:
             # Los 422 (por ejemplo cruce de fechas de un recinto) se muestran en el formulario
             self.error.value, self.error.visible = texto_errores(err), True
-            self.boton.disabled, self.progreso.visible = False
+            self.boton.disabled, self.progreso.visible = False, False
             self.dialogo.update()
             return
         self.page.pop_dialog()
@@ -134,18 +134,11 @@ class EventosScreen(PantallaBase):
 
     def _tarjeta(self, ev: Evento) -> ft.Control:
         recintos = ", ".join(r["nombre"] for r in ev.recintos) or "Sin recinto"
-        return ft.Card(content=ft.ListTile(
-            title=ft.Text(ev.titulo),
-            subtitle=ft.Text(f"{fecha_corta(ev.fecha_inicio)} - {fecha_corta(ev.fecha_fin)} · {ev.asistentes} asistentes\n{recintos}"),
-            is_three_line=True,
-            trailing=ft.Column([
-                etiqueta_estado(ev.estado),
-                ft.Row([
-                    ft.IconButton(ICONOS["editar"], on_click=lambda e, x=ev: self.page.run_task(self._editar, x)),
-                    ft.IconButton(ICONOS["eliminar"], on_click=lambda e, x=ev: self.page.run_task(self._eliminar, x)),
-                ], spacing=0, tight=True),
-            ], tight=True),
-        ))
+        detalle = f"{fecha_corta(ev.fecha_inicio)} - {fecha_corta(ev.fecha_fin)} · {ev.asistentes} asistentes\n{recintos}"
+        return tarjeta_registro(ev.titulo, detalle, ev.estado, [
+            ft.IconButton(ICONOS["editar"], on_click=lambda e, x=ev: self.page.run_task(self._editar, x)),
+            ft.IconButton(ICONOS["eliminar"], on_click=lambda e, x=ev: self.page.run_task(self._eliminar, x)),
+        ])
 
     async def _nuevo(self, e):
         if await FormularioEvento(self.app).abrir():
